@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
+import {FlyControls} from 'three/examples/jsm/controls/FlyControls.js'
 import './style.css';
 
 // Step 1 - Create a scene
@@ -24,13 +24,10 @@ document.body.appendChild(renderer.domElement);
  * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
  * ---------------------------------------------------------
  */
-const control = new OrbitControls(camera, renderer.domElement);
-control.rotateSpeed = 2;
-control.panSpeed = 0.5;
-control.zoomSpeed = 2;
-control.enableDamping = true;
-control.dampingFactor = 0.001;
-
+const control = new FlyControls(camera, renderer.domElement);
+control.rollSpeed = 0.4;
+control.movementSpeed = 0.5;
+const clock = new THREE.Clock();
 
 // material for geometries
 const material = new THREE.MeshNormalMaterial();
@@ -64,7 +61,7 @@ renderer.render(scene, camera);
 function animate() {
   requestAnimationFrame(animate);
 
-  control.update();
+  control.update(clock.getDelta());
   renderer.render(scene, camera);
 }
 
