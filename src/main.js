@@ -7,7 +7,7 @@ const camera = new THREE.PerspectiveCamera(75,
   window.innerWidth / window.innerHeight,
   0.1,
   1000);
-camera.position.set(0, 8, 10);
+camera.position.set(0, 0, 5);
 
 const renderer = new THREE.WebGLRenderer();
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -21,31 +21,23 @@ document.body.appendChild(renderer.domElement);
  */
 
 const material = new THREE.MeshNormalMaterial();
+
 const geometry = new THREE.BoxGeometry(1, 1, 1);
 
-const cube1 = new THREE.Mesh(geometry, material);
-const cube2 = new THREE.Mesh(geometry, material);
-const cube3 = new THREE.Mesh(geometry, material);
+for (let i=0; i<10; i++){
+  let tmpMesh = new THREE.Mesh(geometry, material);
 
-cube1.position.set(0, 4, 0);
-cube2.position.set(2.5, 0, 0);
-cube3.position.set(5, 0, 0);
+  tmpMesh.position.x = 4 * (2*Math.random()-1.0);
+  tmpMesh.position.y = 2 * (2*Math.random()-1.0);
+  tmpMesh.position.z = 2 * (2*Math.random()-1.0);
 
-cube1.name = 'cube1';
-cube2.name = 'cube2';
-cube3.name = 'cube3';
+  let rndScale = Math.random()+0.1;
+  tmpMesh.scale.set(rndScale, rndScale, rndScale);
 
-cube1.add(new THREE.AxesHelper(2));
-cube2.add(new THREE.AxesHelper(2));
-cube3.add(new THREE.AxesHelper(2));
+  scene.add(tmpMesh);
+}
 
-scene.add(cube1);
-cube1.add(cube2);
-cube2.add(cube3);
-
-console.log(scene);
-const someCube = scene.getObjectByName('cube2');
-console.log(someCube);
+renderer.render(scene, camera);
 
 /**---------------------------------------------------------
  * ---------------------------------------------------------
@@ -53,11 +45,11 @@ console.log(someCube);
 
 renderer.render(scene, camera);
 
+
 function animate() {
   requestAnimationFrame(animate);
-  cube1.rotation.y += 0.01;
-  cube2.rotation.y += 0.02;
-  cube3.rotation.y += 0.03;
+
+
   renderer.render(scene, camera);
 }
 
