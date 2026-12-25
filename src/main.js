@@ -3,36 +3,61 @@ import './style.css';
 
 const scene = new THREE.Scene();
 
-const camera = new THREE.PerspectiveCamera(
-  75, window.innerWidth / window.innerHeight,
-  0.1, 1000);
-camera.position.set(3, -2, 10);
+const camera = new THREE.PerspectiveCamera(75,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000);
+camera.position.set(0, 8, 10);
 
 const renderer = new THREE.WebGLRenderer();
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
-const cubeGeometry = new THREE.BoxGeometry(2, 2, 2);
-const sphereGeometry = new THREE.SphereGeometry(2, 16, 16);
-const planeGeometry = new THREE.PlaneGeometry(6, 4, 6, 6);
-const material = new THREE.MeshBasicMaterial({
-  color: 0xffffff,
-  wireframe: true
-});
+/**
+ * ---------------------------------------------------------
+ * Write code here
+ * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
+ * ---------------------------------------------------------
+ */
 
-const mesh = new THREE.Mesh(planeGeometry, material);
-mesh.position.set(5, 0, 0);
-scene.add(mesh);
+const material = new THREE.MeshNormalMaterial();
+const geometry = new THREE.BoxGeometry(1, 1, 1);
 
-const axesHelper = new THREE.AxesHelper(5);
-scene.add(axesHelper);
+const cube1 = new THREE.Mesh(geometry, material);
+const cube2 = new THREE.Mesh(geometry, material);
+const cube3 = new THREE.Mesh(geometry, material);
+
+cube1.position.set(0, 4, 0);
+cube2.position.set(2.5, 0, 0);
+cube3.position.set(5, 0, 0);
+
+cube1.name = 'cube1';
+cube2.name = 'cube2';
+cube3.name = 'cube3';
+
+cube1.add(new THREE.AxesHelper(2));
+cube2.add(new THREE.AxesHelper(2));
+cube3.add(new THREE.AxesHelper(2));
+
+scene.add(cube1);
+cube1.add(cube2);
+cube2.add(cube3);
+
+console.log(scene);
+const someCube = scene.getObjectByName('cube2');
+console.log(someCube);
+
+/**---------------------------------------------------------
+ * ---------------------------------------------------------
+ */
 
 renderer.render(scene, camera);
 
 function animate() {
   requestAnimationFrame(animate);
-  mesh.rotation.x += 0.005;
-  mesh.rotation.y += 0.005;
+  cube1.rotation.y += 0.01;
+  cube2.rotation.y += 0.02;
+  cube3.rotation.y += 0.03;
   renderer.render(scene, camera);
 }
 
