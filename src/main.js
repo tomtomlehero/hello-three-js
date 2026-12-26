@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {FlyControls} from 'three/examples/jsm/controls/FlyControls.js'
+import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import './style.css';
 
 // Step 1 - Create a scene
@@ -24,31 +24,29 @@ document.body.appendChild(renderer.domElement);
  * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
  * ---------------------------------------------------------
  */
-const control = new FlyControls(camera, renderer.domElement);
-control.rollSpeed = 0.4;
-control.movementSpeed = 0.5;
-const clock = new THREE.Clock();
+const controls = new OrbitControls(camera, renderer.domElement);
 
 // material for geometries
 const material = new THREE.MeshNormalMaterial();
 
 // array will hold three geometries: cylinder, sphere, box
-const geo = [];
-geo[0] = new THREE.CylinderGeometry(0.25, 0.25);
-geo[1] = new THREE.SphereGeometry(0.25);
-geo[2] = new THREE.BoxGeometry(0.25, 0.25, 0.25);
+const boxGeo = new THREE.BoxGeometry();
+const sphereGeo = new THREE.SphereGeometry();
+const cylinderGeo = new THREE.CylinderGeometry(0.5, 0.5, 1);
 
-// Create 50 meshes, give random geometry and location
-for (let i=0; i<50; i++){
-  let x = 4 * (2 * Math.random() - 1);
-  let z = 4 * (2 * Math.random() - 1);
-  let randInt = Math.floor(Math.random()*3);
+const box = new THREE.Mesh(boxGeo, material);
+const sphere = new THREE.Mesh(sphereGeo, material);
+const cylinder = new THREE.Mesh(cylinderGeo, material);
 
-  let tmpMesh = new THREE.Mesh(geo[randInt], material);
-  tmpMesh.position.set(x, 0, z);
+box.position.x = -3;
+box.position.z = -1;
+cylinder.position.x = 3;
+cylinder.position.z = 1;
 
-  scene.add(tmpMesh);
-}
+scene.add(box);
+scene.add(sphere);
+scene.add(cylinder);
+
 
 /**---------------------------------------------------------
  * ---------------------------------------------------------
@@ -61,8 +59,15 @@ renderer.render(scene, camera);
 function animate() {
   requestAnimationFrame(animate);
 
-  control.update(clock.getDelta());
+  controls.update();
+
   renderer.render(scene, camera);
 }
 
 animate();
+
+window.addEventListener('resize', (ev)=>{
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+});
