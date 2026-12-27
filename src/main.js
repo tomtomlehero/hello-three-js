@@ -60,10 +60,9 @@ scene.background = cubeTexture;
 
 const geometry = new THREE.TorusKnotGeometry();
 
-const material = new THREE.MeshBasicMaterial({
-  // color: 0x04f620,
-  // wireframe: true,
-  envMap: cubeTexture
+const material = new THREE.MeshMatcapMaterial({
+  matcap: matcap,
+  color: 0x009b00
 });
 
 const torusKnot = new THREE.Mesh(geometry, material);
