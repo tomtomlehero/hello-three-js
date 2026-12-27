@@ -6,17 +6,48 @@ import './style.css';
 const scene = new THREE.Scene();
 
 // Step 2 - Create a camera
-const camera = new THREE.PerspectiveCamera(75,
+const mainCam = new THREE.PerspectiveCamera(75,
   window.innerWidth / window.innerHeight,
   0.1,
   1000);
-camera.position.set(0, 0, 5);
+mainCam.position.set(0, 0, 5);
 
 // Step 3 - Create a renderer
 const renderer = new THREE.WebGLRenderer();
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
+// Step 4 - Create controls
+const controls = new OrbitControls(mainCam, renderer.domElement);
+
+// Step 5 - Create Cube Texture
+const loader = new THREE.CubeTextureLoader();
+const cubeTexture = loader.load([
+  'images/Cube-Map/px.png',
+  'images/Cube-Map/nx.png',
+  'images/Cube-Map/py.png',
+  'images/Cube-Map/ny.png',
+  'images/Cube-Map/pz.png',
+  'images/Cube-Map/nz.png'
+]);
+
+// Step 6 - Load MatCap texture
+const matCapLoader = new THREE.TextureLoader();
+const matcap = matCapLoader.load('images/MatCaps/matcapTexture2.png');
+
+// Step 7 - lights
+const lights = new THREE.Group();
+
+const light1 = new THREE.PointLight();
+light1.position.set(-5, 10, -5);
+light1.intensity = 10;
+lights.add(light1);
+
+const light2 = new THREE.PointLight();
+light2.position.set(5, 5, 5);
+light2.intensity = 10;
+
+lights.add(light2);
 
 /**
  * ---------------------------------------------------------
@@ -24,28 +55,19 @@ document.body.appendChild(renderer.domElement);
  * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
  * ---------------------------------------------------------
  */
-const controls = new OrbitControls(camera, renderer.domElement);
 
-// material for geometries
-const material = new THREE.MeshNormalMaterial();
+scene.background = cubeTexture;
 
-// array will hold three geometries: cylinder, sphere, box
-const boxGeo = new THREE.BoxGeometry();
-const sphereGeo = new THREE.SphereGeometry();
-const cylinderGeo = new THREE.CylinderGeometry(0.5, 0.5, 1);
+const geometry = new THREE.TorusKnotGeometry();
 
-const box = new THREE.Mesh(boxGeo, material);
-const sphere = new THREE.Mesh(sphereGeo, material);
-const cylinder = new THREE.Mesh(cylinderGeo, material);
+const material = new THREE.MeshBasicMaterial({
+  // color: 0x04f620,
+  // wireframe: true,
+  envMap: cubeTexture
+});
 
-box.position.x = -3;
-box.position.z = -1;
-cylinder.position.x = 3;
-cylinder.position.z = 1;
-
-scene.add(box);
-scene.add(sphere);
-scene.add(cylinder);
+const torusKnot = new THREE.Mesh(geometry, material);
+scene.add(torusKnot);
 
 
 /**---------------------------------------------------------
@@ -53,7 +75,7 @@ scene.add(cylinder);
  */
 
 // Render Scene
-renderer.render(scene, camera);
+renderer.render(scene, mainCam);
 
 // Animation Loop
 function animate() {
@@ -61,13 +83,20 @@ function animate() {
 
   controls.update();
 
-  renderer.render(scene, camera);
+  /**
+   * ---------------------------------------------------------
+   * Write animation code here
+   * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
+   * ---------------------------------------------------------
+   */
+
+
+
+  /**---------------------------------------------------------
+   * ---------------------------------------------------------
+   */
+
+  renderer.render(scene, mainCam);
 }
 
 animate();
-
-window.addEventListener('resize', (ev)=>{
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-});
