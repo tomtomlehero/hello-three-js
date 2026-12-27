@@ -10,7 +10,7 @@ const mainCam = new THREE.PerspectiveCamera(50,
   window.innerWidth / window.innerHeight,
   0.1,
   1000);
-mainCam.position.set(0, 5, 5);
+mainCam.position.set(6, 8, -7);
 
 // Step 3 - Create a renderer
 const renderer = new THREE.WebGLRenderer();
@@ -20,26 +20,9 @@ document.body.appendChild(renderer.domElement);
 // Step 4 - Create controls
 const controls = new OrbitControls(mainCam, renderer.domElement);
 
+// Step 5 - Create Clock
+const clock = new THREE.Clock();
 
-// Step 5 - lights
-const pLight = new THREE.PointLight();
-pLight.position.set(2, 2, 1);
-pLight.intensity = 4;
-scene.add(pLight);
-
-const pLightHelper = new THREE.PointLightHelper(pLight);
-scene.add(pLightHelper);
-
-const aLight = new THREE.AmbientLight();
-scene.add(aLight);
-
-// Step 6 - Add a grid
-scene.add(new THREE.GridHelper());
-
-
-// https://polyhaven.com/
-// https://freepbr.com/
-// https://3dtextures.me/
 
 /**
  * ---------------------------------------------------------
@@ -47,27 +30,31 @@ scene.add(new THREE.GridHelper());
  * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
  * ---------------------------------------------------------
  */
+// Ground
+const planeGeo = new THREE.PlaneGeometry(10, 10);
+const mat1 = new THREE.MeshStandardMaterial({color: 0x727272});
+const ground = new THREE.Mesh(planeGeo, mat1);
+ground.rotation.x = -0.5 * Math.PI;
 
-const textureLoader = new THREE.TextureLoader();
-const colorMap = textureLoader.load('images/aerial_rocks_02_1k/aerial_rocks_02_diff_1k.jpg');
-const normalMap = textureLoader.load('images/aerial_rocks_02_1k/aerial_rocks_02_nor_gl_1k.jpg');
-const dispMap = textureLoader.load('images/aerial_rocks_02_1k/aerial_rocks_02_disp_1k.jpg');
-// colorMap.repeat.set(2, 2);
-// colorMap.wrapS = THREE.RepeatWrapping;
-// colorMap.wrapT = THREE.RepeatWrapping;
+// Cube
+const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+const mat2 = new THREE.MeshStandardMaterial({color:0x00FFCC});
+const cube = new THREE.Mesh(boxGeo, mat2);
+cube.position.set(-2.35, 1, -1);
 
-const planeGeo = new THREE.PlaneGeometry(1, 1, 64, 64);
+// Ball
+const sphereGeo = new THREE.SphereGeometry(1);
+const mat3 = new THREE.MeshStandardMaterial({color: 0xBB00FF});
+const ball = new THREE.Mesh(sphereGeo, mat3);
+ball.position.set(2.45, 1.32, 0);
 
-const material = new THREE.MeshStandardMaterial({
-  map: colorMap,
-  displacementMap: dispMap,
-  displacementScale: 0.1
-});
 
-const mesh = new THREE.Mesh(planeGeo, material);
+scene.add(ground);
+scene.add(cube);
+scene.add(ball);
 
-scene.add(mesh);
-
+const ambientLight = new THREE.AmbientLight();
+scene.add(ambientLight);
 
 /**---------------------------------------------------------
  * ---------------------------------------------------------
@@ -89,6 +76,11 @@ function animate() {
    * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
    * ---------------------------------------------------------
    */
+  let v = clock.getElapsedTime();
+  let s = 4 * Math.cos( v );
+  let t = 4 * Math.sin( v );
+
+
 
   /**---------------------------------------------------------
    * ---------------------------------------------------------
@@ -98,27 +90,3 @@ function animate() {
 }
 
 animate();
-
-// Step 7 - Move light with keyboard
-window.addEventListener('keydown', function(e){
-  switch(e.key){
-    case 'a':
-      pLight.position.x -= 0.25;
-      break;
-    case 'd':
-      pLight.position.x += 0.25;
-      break;
-    case 'q':
-      pLight.position.y += 0.25;
-      break;
-    case 'e':
-      pLight.position.y -= 0.25;
-      break;
-    case 'w':
-      pLight.position.z -= 0.25;
-      break;
-    case 's':
-      pLight.position.z += 0.25;
-      break;
-  }
-});
