@@ -61,10 +61,11 @@ scene.background = cubeTexture;
 
 const geometry = new THREE.TorusKnotGeometry();
 
-const material = new THREE.MeshLambertMaterial({
+const material = new THREE.MeshStandardMaterial({
   color: 0x1cc2ff,
-  transparent: true,
-  opacity: 0.8,
+  roughness: 0.2,
+  metalness: 0.99,
+  envMap: cubeTexture,
 });
 
 const torusKnot = new THREE.Mesh(geometry, material);
