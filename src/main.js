@@ -6,11 +6,11 @@ import './style.css';
 const scene = new THREE.Scene();
 
 // Step 2 - Create a camera
-const mainCam = new THREE.PerspectiveCamera(75,
+const mainCam = new THREE.PerspectiveCamera(50,
   window.innerWidth / window.innerHeight,
   0.1,
   1000);
-mainCam.position.set(0, 0, 5);
+mainCam.position.set(0, 5, 5);
 
 // Step 3 - Create a renderer
 const renderer = new THREE.WebGLRenderer();
@@ -20,35 +20,26 @@ document.body.appendChild(renderer.domElement);
 // Step 4 - Create controls
 const controls = new OrbitControls(mainCam, renderer.domElement);
 
-// Step 5 - Create Cube Texture
-const loader = new THREE.CubeTextureLoader();
-const cubeTexture = loader.load([
-  'images/Cube-Map/px.png',
-  'images/Cube-Map/nx.png',
-  'images/Cube-Map/py.png',
-  'images/Cube-Map/ny.png',
-  'images/Cube-Map/pz.png',
-  'images/Cube-Map/nz.png'
-]);
 
-// Step 6 - Load MatCap texture
-const matCapLoader = new THREE.TextureLoader();
-// More MatCaps: https://github.com/nidorx/matcaps
-const matcap = matCapLoader.load('images/MatCaps/matcapTexture2.png');
+// Step 5 - lights
+const pLight = new THREE.PointLight();
+pLight.position.set(2, 2, 1);
+pLight.intensity = 4;
+scene.add(pLight);
 
-// Step 7 - lights
-const lights = new THREE.Group();
+const pLightHelper = new THREE.PointLightHelper(pLight);
+scene.add(pLightHelper);
 
-const light1 = new THREE.PointLight();
-light1.position.set(-5, 10, -5);
-light1.intensity = 10;
-lights.add(light1);
+const aLight = new THREE.AmbientLight();
+scene.add(aLight);
 
-const light2 = new THREE.PointLight();
-light2.position.set(5, 5, 5);
-light2.intensity = 10;
+// Step 6 - Add a grid
+scene.add(new THREE.GridHelper());
 
-lights.add(light2);
+
+// https://polyhaven.com/
+// https://freepbr.com/
+// https://3dtextures.me/
 
 /**
  * ---------------------------------------------------------
@@ -56,23 +47,26 @@ lights.add(light2);
  * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
  * ---------------------------------------------------------
  */
-scene.add(lights);
-scene.background = cubeTexture;
 
-const geometry = new THREE.TorusKnotGeometry();
+const textureLoader = new THREE.TextureLoader();
+const colorMap = textureLoader.load('images/aerial_rocks_02_1k/aerial_rocks_02_diff_1k.jpg');
+const normalMap = textureLoader.load('images/aerial_rocks_02_1k/aerial_rocks_02_nor_gl_1k.jpg');
+const dispMap = textureLoader.load('images/aerial_rocks_02_1k/aerial_rocks_02_disp_1k.jpg');
+// colorMap.repeat.set(2, 2);
+// colorMap.wrapS = THREE.RepeatWrapping;
+// colorMap.wrapT = THREE.RepeatWrapping;
 
-const material = new THREE.MeshPhysicalMaterial({
-  color: 0x1cc2ff,
-  roughness: 0.0,
-  metalness: 0.0,
-  envMap: cubeTexture,
-  transmission: 0.9,
-  ior: 1.1,
-  thickness: 2
+const planeGeo = new THREE.PlaneGeometry(1, 1, 64, 64);
+
+const material = new THREE.MeshStandardMaterial({
+  map: colorMap,
+  displacementMap: dispMap,
+  displacementScale: 0.1
 });
 
-const torusKnot = new THREE.Mesh(geometry, material);
-scene.add(torusKnot);
+const mesh = new THREE.Mesh(planeGeo, material);
+
+scene.add(mesh);
 
 
 /**---------------------------------------------------------
@@ -81,6 +75,7 @@ scene.add(torusKnot);
 
 // Render Scene
 renderer.render(scene, mainCam);
+
 
 // Animation Loop
 function animate() {
@@ -95,8 +90,6 @@ function animate() {
    * ---------------------------------------------------------
    */
 
-
-
   /**---------------------------------------------------------
    * ---------------------------------------------------------
    */
@@ -105,3 +98,27 @@ function animate() {
 }
 
 animate();
+
+// Step 7 - Move light with keyboard
+window.addEventListener('keydown', function(e){
+  switch(e.key){
+    case 'a':
+      pLight.position.x -= 0.25;
+      break;
+    case 'd':
+      pLight.position.x += 0.25;
+      break;
+    case 'q':
+      pLight.position.y += 0.25;
+      break;
+    case 'e':
+      pLight.position.y -= 0.25;
+      break;
+    case 'w':
+      pLight.position.z -= 0.25;
+      break;
+    case 's':
+      pLight.position.z += 0.25;
+      break;
+  }
+});
