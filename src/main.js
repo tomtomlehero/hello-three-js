@@ -65,6 +65,15 @@ const pointLightHelper2 = new THREE.PointLightHelper(pointLight2);
 scene.add(pointLight2);
 scene.add(pointLightHelper2);
 
+renderer.shadowMap.enabled = true;
+pointLight1.castShadow = true;
+pointLight2.castShadow = true;
+ground.receiveShadow = true;
+cube.castShadow = true;
+ball.castShadow = true;
+
+
+
 /**---------------------------------------------------------
  * ---------------------------------------------------------
  */
