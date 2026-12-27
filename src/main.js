@@ -56,14 +56,15 @@ lights.add(light2);
  * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
  * ---------------------------------------------------------
  */
-
+scene.add(lights);
 scene.background = cubeTexture;
 
 const geometry = new THREE.TorusKnotGeometry();
 
-const material = new THREE.MeshMatcapMaterial({
-  matcap: matcap,
-  color: 0x009b00
+const material = new THREE.MeshLambertMaterial({
+  color: 0x1cc2ff,
+  transparent: true,
+  opacity: 0.8,
 });
 
 const torusKnot = new THREE.Mesh(geometry, material);
