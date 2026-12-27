@@ -53,8 +53,12 @@ scene.add(ground);
 scene.add(cube);
 scene.add(ball);
 
-const ambientLight = new THREE.AmbientLight();
-scene.add(ambientLight);
+const directionalLight = new THREE.DirectionalLight(0xffffff, 3);
+directionalLight.position.set(5,10,7);
+directionalLight.target = ball;
+const directionalLightHelper = new THREE.DirectionalLightHelper(directionalLight);
+scene.add(directionalLight);
+scene.add(directionalLightHelper);
 
 /**---------------------------------------------------------
  * ---------------------------------------------------------
@@ -80,6 +84,9 @@ function animate() {
   let s = 4 * Math.cos( v );
   let t = 4 * Math.sin( v );
 
+  directionalLight.position.x = s;
+  directionalLight.position.z = s;
+  directionalLightHelper.update();
 
 
   /**---------------------------------------------------------
