@@ -33,6 +33,7 @@ const cubeTexture = loader.load([
 
 // Step 6 - Load MatCap texture
 const matCapLoader = new THREE.TextureLoader();
+// More MatCaps: https://github.com/nidorx/matcaps
 const matcap = matCapLoader.load('images/MatCaps/matcapTexture2.png');
 
 // Step 7 - lights
