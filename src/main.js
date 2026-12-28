@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import './style.css';
 
 // Step 1 - Create a scene
@@ -23,6 +24,16 @@ const controls = new OrbitControls(mainCam, renderer.domElement);
 // Step 5 - Create Clock
 const clock = new THREE.Clock();
 
+const cubeLoader = new THREE.CubeTextureLoader();
+cubeLoader.setPath('images/Cube-Map/');
+const cubeTexture = cubeLoader.load([
+  'px.png',
+  'nx.png',
+  'py.png',
+  'ny.png',
+  'pz.png',
+  'nz.png'
+]);
 
 /**
  * ---------------------------------------------------------
@@ -30,49 +41,41 @@ const clock = new THREE.Clock();
  * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
  * ---------------------------------------------------------
  */
+
+
 // Ground
-const planeGeo = new THREE.PlaneGeometry(10, 10);
-const mat1 = new THREE.MeshStandardMaterial({color: 0x727272});
+const planeGeo = new THREE.PlaneGeometry(20, 20);
+const mat1 = new THREE.MeshStandardMaterial({color: 0x727272, side: THREE.DoubleSide});
 const ground = new THREE.Mesh(planeGeo, mat1);
 ground.rotation.x = -0.5 * Math.PI;
-
-// Cube
-const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-const mat2 = new THREE.MeshStandardMaterial({color:0x00FFCC});
-const cube = new THREE.Mesh(boxGeo, mat2);
-cube.position.set(-2.35, 1, -1);
-
-// Ball
-const sphereGeo = new THREE.SphereGeometry(1);
-const mat3 = new THREE.MeshStandardMaterial({color: 0xBB00FF});
-const ball = new THREE.Mesh(sphereGeo, mat3);
-ball.position.set(2.45, 1.32, 0);
-
-
 scene.add(ground);
-scene.add(cube);
-scene.add(ball);
-
-const pointLight1 = new THREE.PointLight(0xffffff);
-pointLight1.position.set(0, 2.5, 0);
-const pointLightHelper = new THREE.PointLightHelper(pointLight1);
-scene.add(pointLight1);
-scene.add(pointLightHelper);
-
-const pointLight2 = new THREE.PointLight(0xffffff, 4);
-pointLight2.position.set(4, 4, 0);
-const pointLightHelper2 = new THREE.PointLightHelper(pointLight2);
-scene.add(pointLight2);
-scene.add(pointLightHelper2);
-
-renderer.shadowMap.enabled = true;
-pointLight1.castShadow = true;
-pointLight2.castShadow = true;
-ground.receiveShadow = true;
-cube.castShadow = true;
-ball.castShadow = true;
 
 
+const ambientLight = new THREE.AmbientLight();
+ambientLight.intensity = 0.5;
+scene.add(ambientLight);
+
+const dirLight = new THREE.DirectionalLight();
+dirLight.position.set(-2, 10, 0);
+scene.add(dirLight);
+
+const modelLoader = new GLTFLoader();
+modelLoader.load('src/assets/armored_robot_soldier/scene.gltf', (data) => {
+
+  console.log(data);
+  data.scene.traverse((obj) => {
+    if (obj.isMesh) {
+      obj.material.envMap = cubeTexture;
+    }
+  })
+  scene.add(data.scene);
+});
+
+// https://sketchfab.com/
+// https://www.cgtrader.com/
+// https://www.turbosquid.com/
+// https://quaternius.com/
+// https://kenney.nl/
 
 /**---------------------------------------------------------
  * ---------------------------------------------------------
@@ -95,11 +98,6 @@ function animate() {
    * ---------------------------------------------------------
    */
   let v = clock.getElapsedTime();
-  let s = 4 * Math.cos( v );
-  let t = 4 * Math.sin( v );
-
-  pointLight1.intensity = t + 4.5;
-  pointLight1.position.z = s;
 
   /**---------------------------------------------------------
    * ---------------------------------------------------------

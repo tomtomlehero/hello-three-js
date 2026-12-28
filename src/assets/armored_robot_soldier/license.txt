@@ -1,0 +1,8 @@
+Model Information:
+* title:	Armored Robot Soldier
+* source:	https://sketchfab.com/3d-models/armored-robot-soldier-68aea899a0cd45789fda32c9cd1c962b
+* author:	Wataru Onuki (https://sketchfab.com/monte-hotate)
+
+Model License:
+* license type:	SKETCHFAB Standard (https://sketchfab.com/licenses)
+* requirements:	Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works
