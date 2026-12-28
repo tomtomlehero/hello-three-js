@@ -62,6 +62,10 @@ scene.add(dirLight);
 
 let soldier;
 let mixer;
+let runAction;
+let idleAction;
+let shootAction;
+let currentAction;
 
 const modelLoader = new GLTFLoader();
 modelLoader.load('src/assets/toon_shooter_game_kit/Character_Soldier.gltf', (data)=>{
@@ -70,9 +74,12 @@ modelLoader.load('src/assets/toon_shooter_game_kit/Character_Soldier.gltf', (dat
   soldier.position.y = -1;
 
   mixer = new THREE.AnimationMixer(soldier);
-  const animationAction = mixer.clipAction(data.animations[10]);
+  runAction = mixer.clipAction(data.animations[10]);
+  idleAction = mixer.clipAction(data.animations[3]);
+  shootAction = mixer.clipAction(data.animations[4]);
   scene.add(soldier);
-  animationAction.play();
+  currentAction = idleAction;
+  idleAction.play();
 
 });
 
@@ -111,3 +118,25 @@ function animate() {
 
 // Step 7 - Run Animate
 animate();
+
+window.addEventListener('keydown', (e) =>  {
+  switch(e.key) {
+    case 'a': launchAction(runAction);
+    break;
+    case 's': launchAction(shootAction);
+    break;
+  }
+});
+
+window.addEventListener('keyup', (e) =>
+  launchAction(idleAction)
+);
+
+function launchAction(action) {
+  if (currentAction !== action) {
+    currentAction.stop();
+    currentAction = action;
+    action.play();
+  }
+
+}
