@@ -1,8 +1,7 @@
 import './style.css';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
-import * as TWEEN from '@tweenjs/tween.js';
-
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 // Step 1 - Create a scene
 const scene = new THREE.Scene();
 
@@ -25,6 +24,16 @@ const controls = new OrbitControls(mainCam, renderer.domElement);
 // Step 5 - Create Clock
 const clock = new THREE.Clock();
 
+const cubeTexture = new THREE.CubeTextureLoader()
+  .setPath('images/Cube-Map/')
+  .load([
+    'px.png',
+    'nx.png',
+    'py.png',
+    'ny.png',
+    'pz.png',
+    'nz.png'
+  ]);
 
 /**
  * ---------------------------------------------------------
@@ -32,7 +41,6 @@ const clock = new THREE.Clock();
  * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
  * ---------------------------------------------------------
  */
-
 
 // Ground
 const planeGeo = new THREE.PlaneGeometry(20, 20);
@@ -52,43 +60,22 @@ const dirLight = new THREE.DirectionalLight();
 dirLight.position.set(-2, 10, 0);
 scene.add(dirLight);
 
-const cubeGeo = new THREE.BoxGeometry(2, 2, 2);
-const mat2 = new THREE.MeshStandardMaterial();
-const cube = new THREE.Mesh(cubeGeo, mat2);
-scene.add(cube);
+let soldier;
+let mixer;
 
-const tweenGroup = new TWEEN.Group();
+const modelLoader = new GLTFLoader();
+modelLoader.load('src/assets/toon_shooter_game_kit/Character_Soldier.gltf', (data)=>{
+  console.log(data);
+  soldier = data.scene;
+  soldier.position.y = -1;
 
-const tween1 = new TWEEN.Tween(cube);
-tweenGroup.add(tween1);
-tween1.to({
-  position: {x: -4, y: 2, z: 2},
-  rotation: {x: Math.PI, y: Math.PI / 2},
-  scale: {x: 2}
-}, 2000)
-  .easing(TWEEN.Easing.Exponential.InOut);
+  mixer = new THREE.AnimationMixer(soldier);
+  const animationAction = mixer.clipAction(data.animations[10]);
+  scene.add(soldier);
+  animationAction.play();
 
-const tween2 = new TWEEN.Tween(cube);
-tweenGroup.add(tween2);
-tween2.to({
-  rotation: {x: 0, y: 0},
-  scale: {x: 1}
-}, 1000)
-  .easing(TWEEN.Easing.Exponential.InOut)
-  .delay(500);
+});
 
-const tween3 = new TWEEN.Tween(cube);
-tweenGroup.add(tween3);
-tween3.to({
-  position: {x: 0, y: 0, z: 0},
-}, 1000)
-  .easing(TWEEN.Easing.Exponential.InOut)
-  .delay(500);
-
-tween1.chain(tween2);
-tween2.chain(tween3);
-
-tween1.start();
 
 /**---------------------------------------------------------
  * ---------------------------------------------------------
@@ -110,7 +97,11 @@ function animate() {
    * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
    * ---------------------------------------------------------
    */
-  tweenGroup.update();
+
+  if (mixer) {
+    mixer.update(clock.getDelta());
+  }
+
   /**---------------------------------------------------------
    * ---------------------------------------------------------
    */
