@@ -21,7 +21,8 @@ document.body.appendChild(renderer.domElement);
 const controls = new OrbitControls(mainCam, renderer.domElement);
 
 // Step 5 - Create Clock
-const clock = new THREE.Clock();
+const timer = new THREE.Timer();
+timer.connect(document);
 
 // Step 6 - Cube Texture
 const cubeLoader = new THREE.CubeTextureLoader();
@@ -77,19 +78,19 @@ renderer.render(scene, mainCam);
 
 
 // Animation Loop
-function animate() {
+function animate(timestamp) {
+
   requestAnimationFrame(animate);
 
+  timer.update(timestamp)
   controls.update();
-
   /**
    * ---------------------------------------------------------
    * Write animation code here
    * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
    * ---------------------------------------------------------
    */
-
-  cubeMesh.position.x = 3 * Math.sin(clock.getElapsedTime());
+  cubeMesh.position.x = 3 * Math.sin(timer.getElapsed());
 
   /**---------------------------------------------------------
    * ---------------------------------------------------------
