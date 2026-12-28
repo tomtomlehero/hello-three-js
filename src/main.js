@@ -60,9 +60,13 @@ scene.add(cube);
 
 const tweenGroup = new TWEEN.Group();
 
-const tween = new TWEEN.Tween(cube.position);
+const tween = new TWEEN.Tween(cube);
 tweenGroup.add(tween);
-tween.to({x: -4, y: 2, z: 2}, 4000);
+tween.to({
+  position: {x: -4, y: 2, z: 2},
+  rotation: {x: Math.PI, y: Math.PI / 2},
+  scale: {x: 2}
+}, 4000);
 tween.start();
 
 /**---------------------------------------------------------
