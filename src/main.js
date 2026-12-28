@@ -67,6 +67,7 @@ tween.to({
   rotation: {x: Math.PI, y: Math.PI / 2},
   scale: {x: 2}
 }, 4000);
+tween.easing(TWEEN.Easing.Exponential.InOut);
 tween.start();
 
 /**---------------------------------------------------------
