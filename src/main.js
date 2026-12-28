@@ -1,6 +1,7 @@
+import './style.css';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
-import './style.css';
+import * as TWEEN from '@tweenjs/tween.js';
 
 // Step 1 - Create a scene
 const scene = new THREE.Scene();
@@ -10,7 +11,8 @@ const mainCam = new THREE.PerspectiveCamera(50,
   window.innerWidth / window.innerHeight,
   0.1,
   1000);
-mainCam.position.set(6, 8, -7);
+mainCam.position.set(0, 7, -7);
+
 
 // Step 3 - Create a renderer
 const renderer = new THREE.WebGLRenderer();
@@ -21,20 +23,7 @@ document.body.appendChild(renderer.domElement);
 const controls = new OrbitControls(mainCam, renderer.domElement);
 
 // Step 5 - Create Clock
-const timer = new THREE.Timer();
-timer.connect(document);
-
-// Step 6 - Cube Texture
-const cubeLoader = new THREE.CubeTextureLoader();
-cubeLoader.setPath('images/Cube-Map/');
-const cubeTexture = cubeLoader.load([
-  'px.png',
-  'nx.png',
-  'py.png',
-  'ny.png',
-  'pz.png',
-  'nz.png'
-]);
+const clock = new THREE.Clock();
 
 
 
@@ -64,23 +53,30 @@ const dirLight = new THREE.DirectionalLight();
 dirLight.position.set(-2, 10, 0);
 scene.add(dirLight);
 
-const cubeGeo = new THREE.BoxGeometry();
-const cubeMaterial = new THREE.MeshStandardMaterial();
-const cubeMesh = new THREE.Mesh(cubeGeo, cubeMaterial);
-scene.add(cubeMesh);
+const cubeGeo = new THREE.BoxGeometry(2, 2, 2);
+const mat2 = new THREE.MeshStandardMaterial();
+const cube = new THREE.Mesh(cubeGeo, mat2);
+scene.add(cube);
+
+const tweenGroup = new TWEEN.Group();
+
+const tween = new TWEEN.Tween(cube.position);
+tweenGroup.add(tween);
+tween.to({x: -4, y: 2, z: 2}, 4000);
+tween.start();
 
 /**---------------------------------------------------------
  * ---------------------------------------------------------
  */
 
-// Step 7 - Render Scene
+// Step 6 - Render Scene
 renderer.render(scene, mainCam);
 
 
 // Animation Loop
-function animate(timestamp) {
+function animate() {
+  requestAnimationFrame(animate);
 
-  timer.update(timestamp)
   controls.update();
 
   /**
@@ -89,8 +85,7 @@ function animate(timestamp) {
    * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
    * ---------------------------------------------------------
    */
-  cubeMesh.position.x = 3 * Math.sin(timer.getElapsed());
-
+  tweenGroup.update();
   /**---------------------------------------------------------
    * ---------------------------------------------------------
    */
@@ -98,5 +93,5 @@ function animate(timestamp) {
   renderer.render(scene, mainCam);
 }
 
-// Step 8 - Run Animate
-renderer.setAnimationLoop(animate);
+// Step 7 - Run Animate
+animate();
