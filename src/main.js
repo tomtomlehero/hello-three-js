@@ -80,10 +80,9 @@ renderer.render(scene, mainCam);
 // Animation Loop
 function animate(timestamp) {
 
-  requestAnimationFrame(animate);
-
   timer.update(timestamp)
   controls.update();
+
   /**
    * ---------------------------------------------------------
    * Write animation code here
@@ -100,4 +99,4 @@ function animate(timestamp) {
 }
 
 // Step 8 - Run Animate
-animate();
+renderer.setAnimationLoop(animate);
