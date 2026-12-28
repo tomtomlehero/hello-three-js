@@ -26,7 +26,6 @@ const controls = new OrbitControls(mainCam, renderer.domElement);
 const clock = new THREE.Clock();
 
 
-
 /**
  * ---------------------------------------------------------
  * Write code here
@@ -60,15 +59,36 @@ scene.add(cube);
 
 const tweenGroup = new TWEEN.Group();
 
-const tween = new TWEEN.Tween(cube);
-tweenGroup.add(tween);
-tween.to({
+const tween1 = new TWEEN.Tween(cube);
+tweenGroup.add(tween1);
+tween1.to({
   position: {x: -4, y: 2, z: 2},
   rotation: {x: Math.PI, y: Math.PI / 2},
   scale: {x: 2}
-}, 4000);
-tween.easing(TWEEN.Easing.Exponential.InOut);
-tween.start();
+}, 2000)
+  .easing(TWEEN.Easing.Exponential.InOut);
+
+const tween2 = new TWEEN.Tween(cube);
+tweenGroup.add(tween2);
+tween2.to({
+  rotation: {x: 0, y: 0},
+  scale: {x: 1}
+}, 1000)
+  .easing(TWEEN.Easing.Exponential.InOut)
+  .delay(500);
+
+const tween3 = new TWEEN.Tween(cube);
+tweenGroup.add(tween3);
+tween3.to({
+  position: {x: 0, y: 0, z: 0},
+}, 1000)
+  .easing(TWEEN.Easing.Exponential.InOut)
+  .delay(500);
+
+tween1.chain(tween2);
+tween2.chain(tween3);
+
+tween1.start();
 
 /**---------------------------------------------------------
  * ---------------------------------------------------------
