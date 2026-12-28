@@ -69,7 +69,7 @@ let currentAction;
 
 const modelLoader = new GLTFLoader();
 modelLoader.load('src/assets/toon_shooter_game_kit/Character_Soldier.gltf', (data)=>{
-  console.log(data);
+
   soldier = data.scene;
   soldier.position.y = -1;
 
@@ -80,7 +80,6 @@ modelLoader.load('src/assets/toon_shooter_game_kit/Character_Soldier.gltf', (dat
   scene.add(soldier);
   currentAction = idleAction;
   idleAction.play();
-
 });
 
 
@@ -134,9 +133,10 @@ window.addEventListener('keyup', (e) =>
 
 function launchAction(action) {
   if (currentAction !== action) {
-    currentAction.stop();
-    currentAction = action;
+    action.reset();
+    action.crossFadeFrom(currentAction, 0.5);
     action.play();
+    currentAction = action;
   }
 
 }
