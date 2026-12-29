@@ -70,6 +70,9 @@ for (let i=0; i<50; i++){
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
+const dragPlane = new THREE.Plane();
+const selectionOffset = new THREE.Vector3();
+let selectedObject;
 
 /**---------------------------------------------------------
  * ---------------------------------------------------------
@@ -102,13 +105,32 @@ function animate() {
 // Step 7 - Run Animate
 animate();
 
-window.addEventListener('click', (event) => {
+window.addEventListener('mousedown', (event) => {
   pointer.x = 2 * (event.clientX / window.innerWidth) - 1;
   pointer.y = -2 * (event.clientY / window.innerHeight) + 1;
   raycaster.setFromCamera(pointer, mainCam);
   const intersects = raycaster.intersectObjects(scene.children);
   if (intersects.length !== 0){
-    // intersects[0].object.material.color.set(0xff0000);
-    scene.remove(intersects[0].object);
+    selectedObject = intersects[0].object;
+    const vectorNormal = new THREE.Vector3().copy(mainCam.position).normalize();
+    dragPlane.setFromNormalAndCoplanarPoint(vectorNormal, selectedObject.position);
+    selectionOffset.copy(intersects[0].point).sub(selectedObject.position);
   }
+});
+
+window.addEventListener('mousemove', (event) => {
+  pointer.x = 2 * (event.clientX / window.innerWidth) - 1;
+  pointer.y = -2 * (event.clientY / window.innerHeight) + 1;
+  if (selectedObject) {
+    raycaster.setFromCamera(pointer, mainCam);
+    const intersectionPoint = new THREE.Vector3();
+    raycaster.ray.intersectPlane(dragPlane, intersectionPoint);
+    selectedObject.position.copy(intersectionPoint).sub(selectionOffset);
+    controls.enabled = false;
+  }
+});
+
+window.addEventListener('mouseup', (event) => {
+  selectedObject = null;
+  controls.enabled = true;
 });
