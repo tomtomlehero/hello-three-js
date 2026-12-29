@@ -1,7 +1,7 @@
 import './style.css';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
 // Step 1 - Create a scene
 const scene = new THREE.Scene();
 
@@ -21,34 +21,12 @@ document.body.appendChild(renderer.domElement);
 // Step 4 - Create controls
 const controls = new OrbitControls(mainCam, renderer.domElement);
 
-// Step 5 - Create Clock
-const clock = new THREE.Clock();
-
-const cubeTexture = new THREE.CubeTextureLoader()
-  .setPath('images/Cube-Map/')
-  .load([
-    'px.png',
-    'nx.png',
-    'py.png',
-    'ny.png',
-    'pz.png',
-    'nz.png'
-  ]);
-
 /**
  * ---------------------------------------------------------
  * Write code here
  * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
  * ---------------------------------------------------------
  */
-
-// Ground
-const planeGeo = new THREE.PlaneGeometry(20, 20);
-const mat1 = new THREE.MeshStandardMaterial({color: 0x727272, side: THREE.DoubleSide});
-const ground = new THREE.Mesh(planeGeo, mat1);
-ground.rotation.x = -0.5 * Math.PI;
-ground.position.y = -1;
-scene.add(ground);
 
 // Ambient Light
 const ambientLight = new THREE.AmbientLight();
@@ -60,28 +38,38 @@ const dirLight = new THREE.DirectionalLight();
 dirLight.position.set(-2, 10, 0);
 scene.add(dirLight);
 
-let soldier;
-let mixer;
-let runAction;
-let idleAction;
-let shootAction;
-let currentAction;
+// generate 50 random boxes
+const cubeGeo = new THREE.BoxGeometry();
 
-const modelLoader = new GLTFLoader();
-modelLoader.load('src/assets/toon_shooter_game_kit/Character_Soldier.gltf', (data)=>{
+for (let i=0; i<50; i++){
+  // generate random position
+  let x = (2 * Math.random() - 1) * 4 * Math.random();
+  let y = (2 * Math.random() - 1) * 4 * Math.random();
+  let z = (2 * Math.random() - 1) * 4 * Math.random();
 
-  soldier = data.scene;
-  soldier.position.y = -1;
+  // generate random scale
+  let sclX = Math.random() + 0.1;
+  let sclY = Math.random() + 0.1;
+  let sclZ = Math.random() + 0.1;
 
-  mixer = new THREE.AnimationMixer(soldier);
-  runAction = mixer.clipAction(data.animations[10]);
-  idleAction = mixer.clipAction(data.animations[3]);
-  shootAction = mixer.clipAction(data.animations[4]);
-  scene.add(soldier);
-  currentAction = idleAction;
-  idleAction.play();
-});
+  // generate random color
+  let r = Math.random();
+  let g = Math.random();
+  let b = Math.random();
+  let tmpColor = new THREE.Color(r, g, b);
 
+  let tmpMesh = new THREE.Mesh(
+    cubeGeo,
+    new THREE.MeshLambertMaterial({color: tmpColor})
+  );
+  tmpMesh.position.set(x, y, z);
+  tmpMesh.scale.set(sclX, sclY, sclZ);
+  scene.add(tmpMesh);
+
+}
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
 
 /**---------------------------------------------------------
  * ---------------------------------------------------------
@@ -94,7 +82,6 @@ renderer.render(scene, mainCam);
 // Animation Loop
 function animate() {
   requestAnimationFrame(animate);
-
   controls.update();
 
   /**
@@ -104,9 +91,6 @@ function animate() {
    * ---------------------------------------------------------
    */
 
-  if (mixer) {
-    mixer.update(clock.getDelta());
-  }
 
   /**---------------------------------------------------------
    * ---------------------------------------------------------
@@ -118,25 +102,13 @@ function animate() {
 // Step 7 - Run Animate
 animate();
 
-window.addEventListener('keydown', (e) =>  {
-  switch(e.key) {
-    case 'a': launchAction(runAction);
-    break;
-    case 's': launchAction(shootAction);
-    break;
+window.addEventListener('click', (event) => {
+  pointer.x = 2 * (event.clientX / window.innerWidth) - 1;
+  pointer.y = -2 * (event.clientY / window.innerHeight) + 1;
+  raycaster.setFromCamera(pointer, mainCam);
+  const intersects = raycaster.intersectObjects(scene.children);
+  if (intersects.length !== 0){
+    // intersects[0].object.material.color.set(0xff0000);
+    scene.remove(intersects[0].object);
   }
 });
-
-window.addEventListener('keyup', (e) =>
-  launchAction(idleAction)
-);
-
-function launchAction(action) {
-  if (currentAction !== action) {
-    action.reset();
-    action.crossFadeFrom(currentAction, 0.5);
-    action.play();
-    currentAction = action;
-  }
-
-}
