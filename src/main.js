@@ -1,6 +1,7 @@
 import './style.css';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
+import {FontLoader, TextGeometry} from 'three/examples/jsm/Addons.js';
 
 // Step 1 - Create a scene
 const scene = new THREE.Scene();
@@ -10,7 +11,7 @@ const mainCam = new THREE.PerspectiveCamera(50,
   window.innerWidth / window.innerHeight,
   0.1,
   1000);
-mainCam.position.set(0, 0, 7);
+mainCam.position.set(0, 3, 10);
 
 
 // Step 3 - Create a renderer
@@ -38,37 +39,29 @@ scene.add(ambientLight);
 
 // Directional Light
 const dirLight = new THREE.DirectionalLight();
-dirLight.position.set(-2, 10, 0);
+dirLight.position.set(0, 10, 2);
 scene.add(dirLight);
 
-const cubeGeo = new THREE.BoxGeometry();  // define geometry
-const cubeMat = new THREE.MeshLambertMaterial(); // define material
+const fontLoader = new FontLoader();
+fontLoader.load('src/assets/font/Heavy Data.json', (font) => {
+  console.log(font);
+  const textGeometry = new TextGeometry("The World is yours...", {
+    font: font,
+    size: 1,
+    depth: 0.25
+  });
+  const textMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0xff0000,
+  });
+  const textMesh = new THREE.Mesh(textGeometry, textMaterial);
+  scene.add(textMesh);
+});
 
-const count = 100000;
-const instanceMesh = new THREE.InstancedMesh(cubeGeo, cubeMat, count);
-scene.add(instanceMesh);
-const emptyObject = new THREE.Object3D();
-for (let i = 0; i < count; i++){ // render lots of cubes
 
-  // generate random positions from -1 to 1
-  let posX = (2 * Math.random()) - 1;
-  let posY = (2 * Math.random()) - 1;
-  let posZ = (2 * Math.random()) - 1;
-
-  // generate random positions from -1 to 1
-  let rotX = (2 * Math.PI * Math.random());
-  let rotY = (2 * Math.PI * Math.random());
-  let rotZ = (2 * Math.PI * Math.random());
-
-  // generate random scale from 0.01 to 0.1
-  let scl = 0.1 * (Math.random() + 0.01);
-
-  emptyObject.position.set(posX, posY, posZ);
-  emptyObject.rotation.set(rotX, rotY, rotZ);
-  emptyObject.scale.setScalar(scl);
-  emptyObject.updateMatrix();
-  instanceMesh.setMatrixAt(i, emptyObject.matrix);
-}
+// https://www.fontsquirrel.com/
+// https://fonts.google.com/
+// Convert TTF to JSON:
+// https://gero3.github.io/facetype.js/
 
 /**---------------------------------------------------------
  * ---------------------------------------------------------
@@ -82,8 +75,6 @@ renderer.render(scene, mainCam);
 function animate() {
   requestAnimationFrame(animate);
   controls.update();
-
-
 
   /**
    * ---------------------------------------------------------
