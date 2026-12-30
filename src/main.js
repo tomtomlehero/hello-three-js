@@ -1,7 +1,7 @@
 import './style.css';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
-import {FontLoader, TextGeometry} from 'three/examples/jsm/Addons.js';
+import {EffectComposer, RenderPass, UnrealBloomPass, GlitchPass} from 'three/examples/jsm/Addons.js';
 
 // Step 1 - Create a scene
 const scene = new THREE.Scene();
@@ -42,34 +42,64 @@ const dirLight = new THREE.DirectionalLight();
 dirLight.position.set(0, 10, 2);
 scene.add(dirLight);
 
-const fontLoader = new FontLoader();
-fontLoader.load('src/assets/font/Heavy Data.json', (font) => {
-  console.log(font);
-  const textGeometry = new TextGeometry("The World is yours...", {
-    font: font,
-    size: 1,
-    depth: 0.25
-  });
-  const textMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xff0000,
-  });
-  const textMesh = new THREE.Mesh(textGeometry, textMaterial);
-  scene.add(textMesh);
-});
+const count = 100;
+
+const composer = new EffectComposer(renderer);
+const renderPass = new RenderPass(scene, mainCam);
+composer.addPass(renderPass);
+const bloom = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  1, 0, 0);
+composer.addPass(bloom);
+const glitchPass = new GlitchPass();
+composer.addPass(glitchPass);
 
 
-// https://www.fontsquirrel.com/
-// https://fonts.google.com/
-// Convert TTF to JSON:
-// https://gero3.github.io/facetype.js/
+// Instanced Mesh to Hold 100 cubes
+const boxGeo = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+const boxMat = new THREE.MeshLambertMaterial();
+const instancedMesh = new THREE.InstancedMesh(boxGeo, boxMat, count);
+scene.add(instancedMesh);
+
+// empty object to set instances
+const dummy = new THREE.Object3D();
+
+// Create 100 random positions, rotation, and colors
+for (let i= 0; i < count; i++){
+
+  // random position
+  let posX = 4 * (2 * Math.random() - 1);
+  let posY = 4 * (2 * Math.random() - 1);
+  let posZ = 4 * (2 * Math.random() - 1);
+
+  // random rotation
+  let rotX = Math.PI * (2 * Math.random() - 1);
+  let rotY = Math.PI * (2 * Math.random() - 1);
+  let rotZ = Math.PI * (2 * Math.random() - 1);
+
+  // random color
+  let r = Math.random();
+  let g = Math.random();
+  let b = Math.random();
+
+  // update empty object
+  dummy.position.set(posX, posY, posZ);
+  dummy.rotation.set(rotX, rotY, rotZ);
+  dummy.updateMatrix();
+
+  // set instance
+  instancedMesh.setMatrixAt(i, dummy.matrix);
+  instancedMesh.setColorAt(i, new THREE.Color(r, g, b));
+
+}
+
+// tell renderer to update material color
+instancedMesh.instanceColor.needsUpdate = true;
+
 
 /**---------------------------------------------------------
  * ---------------------------------------------------------
  */
-
-// Step 6 - Render Scene
-renderer.render(scene, mainCam);
-
 
 // Animation Loop
 function animate() {
@@ -82,13 +112,16 @@ function animate() {
    * ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
    * ---------------------------------------------------------
    */
-
+    // rotate instanced mesh
+  let dt = clock.getDelta();
+  instancedMesh.rotation.y += 0.5 * dt;
+  instancedMesh.rotation.x += 0.5 * dt;
 
   /**---------------------------------------------------------
    * ---------------------------------------------------------
    */
 
-  renderer.render(scene, mainCam);
+  composer.render(dt);
 }
 
 // Step 7 - Run Animate
