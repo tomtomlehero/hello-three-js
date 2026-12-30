@@ -10,7 +10,7 @@ const mainCam = new THREE.PerspectiveCamera(50,
   window.innerWidth / window.innerHeight,
   0.1,
   1000);
-mainCam.position.set(0, 0, 5);
+mainCam.position.set(0, 0, 7);
 
 
 // Step 3 - Create a renderer
@@ -41,24 +41,33 @@ const dirLight = new THREE.DirectionalLight();
 dirLight.position.set(-2, 10, 0);
 scene.add(dirLight);
 
-const sphereGeo = new THREE.SphereGeometry();
-console.log(sphereGeo);
-const cubeGeometry = new THREE.BoxGeometry(0.1, 0.1, 0.1);
-const cubeMat = new THREE.MeshLambertMaterial();
+const cubeGeo = new THREE.BoxGeometry();  // define geometry
+const cubeMat = new THREE.MeshLambertMaterial(); // define material
 
-const vertices = sphereGeo.attributes.position.array;
-const normals = sphereGeo.attributes.normal.array;
-const forward = new THREE.Vector3(0, 0, 1);
-for (let i = 0; i < vertices.length; i += 3) {
-  const tmpMesh = new THREE.Mesh(cubeGeometry, cubeMat);
+const count = 100000;
+const instanceMesh = new THREE.InstancedMesh(cubeGeo, cubeMat, count);
+scene.add(instanceMesh);
+const emptyObject = new THREE.Object3D();
+for (let i = 0; i < count; i++){ // render lots of cubes
 
-  tmpMesh.position.set(vertices[i], vertices[i + 1], vertices[i + 2]);
+  // generate random positions from -1 to 1
+  let posX = (2 * Math.random()) - 1;
+  let posY = (2 * Math.random()) - 1;
+  let posZ = (2 * Math.random()) - 1;
 
-  const normalVector = new THREE.Vector3(normals[i], normals[i + 1], normals[i + 2]);
-  const quaternion = new THREE.Quaternion().setFromUnitVectors(forward, normalVector);
-  tmpMesh.setRotationFromQuaternion(quaternion);
+  // generate random positions from -1 to 1
+  let rotX = (2 * Math.PI * Math.random());
+  let rotY = (2 * Math.PI * Math.random());
+  let rotZ = (2 * Math.PI * Math.random());
 
-  scene.add(tmpMesh);
+  // generate random scale from 0.01 to 0.1
+  let scl = 0.1 * (Math.random() + 0.01);
+
+  emptyObject.position.set(posX, posY, posZ);
+  emptyObject.rotation.set(rotX, rotY, rotZ);
+  emptyObject.scale.setScalar(scl);
+  emptyObject.updateMatrix();
+  instanceMesh.setMatrixAt(i, emptyObject.matrix);
 }
 
 /**---------------------------------------------------------
